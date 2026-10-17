@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import defaultFoodImage from "@/assets/hero-thali.jpg";
 import { sanitizeWordPressHtml } from "@/lib/sanitize";
 import { plainText } from "@/lib/site";
+import { isPublicPostSlug } from "@/lib/published-post";
 
 export type BlogTopic = "guides" | "detox" | "traditional-foods";
 
@@ -89,7 +90,9 @@ export function WordPressPosts({ topic, limit, initialPosts }: WordPressPostsPro
     );
   }
 
-  const visiblePosts = posts
+  // Keep deleted WordPress records out of every public article collection.
+  const visiblePosts = (initialPosts ?? posts ?? [])
+    .filter((post) => isPublicPostSlug(post.slug))
     .filter((post) => !topic || getPostTopic(post) === topic)
     .slice(0, limit);
 

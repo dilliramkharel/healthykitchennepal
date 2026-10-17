@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { absoluteUrl, plainText, seoDescription, seoTitle } from "@/lib/site";
 import { sanitizeWordPressHtml } from "@/lib/sanitize";
 import { buildTableOfContents } from "@/lib/table-of-contents";
+import { isPublicPostSlug } from "@/lib/published-post";
 
 function BlogDetailImage({ src, alt }: { src: string; alt: string }) {
   const [imgSrc, setImgSrc] = useState(src);
@@ -58,6 +59,7 @@ function removeDuplicateFeaturedImage(content: string, featuredImage?: string): 
 export const Route = createFileRoute('/blog_/$slug')({
   loader: async ({ params: { slug }, context }) => {
     try {
+      if (!isPublicPostSlug(slug)) throw notFound();
       const post = context?.queryClient
         ? await context.queryClient.ensureQueryData({
           queryKey: ['wordpress-post', slug],
