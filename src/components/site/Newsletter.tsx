@@ -9,12 +9,33 @@ import ebookMockup from "@/assets/healthy-nepali-recipes-ebook.jpg";
 export function Newsletter() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [error, setError] = useState("");
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const subject = encodeURIComponent("Free Village Kitchen e-book request");
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nPlease send me the Village Kitchen e-book when it is ready.`);
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    setStatus("sending");
+    setError("");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "ebook",
+          name,
+          email,
+          message: "Please send me the Village Kitchen e-book when it is ready.",
+        }),
+      });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error ?? "Please try again.");
+      setStatus("success");
+      setName("");
+      setEmail("");
+    } catch (cause) {
+      setStatus("error");
+      setError(cause instanceof Error ? cause.message : `Please email us at ${CONTACT_EMAIL}.`);
+    }
   };
 
   return (
@@ -48,10 +69,12 @@ export function Newsletter() {
               <Label htmlFor="ebook-email" className="sr-only">Email address</Label>
               <Input id="ebook-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" required className="h-12" />
             </div>
-            <Button type="submit" variant="default" size="lg" className="sm:col-span-2 sm:w-fit">
-              Request free e-book <Send className="size-4" />
+            <Button type="submit" variant="default" size="lg" className="sm:col-span-2 sm:w-fit" disabled={status === "sending"}>
+              {status === "sending" ? "Sending…" : "Request free e-book"} <Send className="size-4" />
             </Button>
           </form>
+          {status === "success" && <p className="mt-4 text-sm text-primary" role="status">Thank you — your request has been sent.</p>}
+          {status === "error" && <p className="mt-4 text-sm text-destructive" role="alert">{error}</p>}
           <p className="mt-4 text-xs text-muted-foreground">We will reply when the e-book is ready. No spam.</p>
         </div>
       </div>

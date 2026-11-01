@@ -1,3 +1,5 @@
+import oatsArticleHtml from "../../OATS_BENEFITS_WORDPRESS.html?raw";
+
 export interface WordPressPost {
   id: number;
   title: {
@@ -32,10 +34,53 @@ export interface WordPressPost {
 
 const WP_API_URL = import.meta.env["VITE_WP_API_URL"] || "https://cms.healthykitchennepal.xyz/wp-json/wp/v2";
 
+// WordPress shortened this old Nepali slug mid-word, leaving a difficult-to-read
+// percent-encoded public URL. Keep the article, but give it a stable English URL.
+const LEGACY_SUPERFOOD_POST_ID = 166;
+const LEGACY_SUPERFOOD_SLUG = decodeURIComponent("%e0%a4%a8%e0%a5%87%e0%a4%aa%e0%a4%be%e0%a4%b2%e0%a4%95%e0%a4%be-%e0%a4%b8%e0%a5%81%e0%a4%aa%e0%a4%b0%e0%a4%ab%e0%a5%81%e0%a4%a1%e0%a4%b9%e0%a4%b0%e0%a5%82-%e0%a4%9c%e0%a5%8c-%e0%a4%b0-%e0%a4%95");
+export const SUPERFOOD_CANONICAL_SLUG = "nepali-superfoods-jau-kodo-benefits";
+
+export function isLegacySuperfoodSlug(slug: string): boolean {
+  try {
+    return decodeURIComponent(slug).toLowerCase() === LEGACY_SUPERFOOD_SLUG.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
 const legacyMediaHosts = /https?:\/\/(?:www\.)?(?:healthykitchennepal\.xyz|healthykitchennepal\.com)\/wp-content\//gi;
 const legacySuperfoodPath = "/नेपालका-सुपरफुडहरू-जौ-र-क";
 const encodedLegacySuperfoodPath = encodeURI(legacySuperfoodPath);
 const superfoodGuidePath = "/guides/weight-loss-barley-millet";
+
+// This post is kept in the local site until it is copied to the WordPress CMS.
+// Keeping it in the shared post model lets the user review the exact blog-card and
+// article-page experience locally before publishing.
+const localOatsPost: WordPressPost = {
+  id: -1,
+  slug: "oats-benefits",
+  date: "2026-09-12T09:00:00",
+  link: "/blog/oats-benefits",
+  title: { rendered: "Oats Benefits: 10 Science-Backed Reasons to Eat Oats Daily" },
+  excerpt: {
+    rendered: "<p>Discover oats benefits for heart health, digestion, fullness and steady energy, plus the best oats to choose and easy healthy ideas.</p>",
+  },
+  content: { rendered: oatsArticleHtml },
+  _embedded: {
+    "wp:featuredmedia": [{
+      source_url: "/oats-benefits-healthy-breakfast.png",
+      alt_text: "Creamy oatmeal topped with banana, blueberries, walnuts, chia seeds and cinnamon",
+    }],
+    author: [{ name: "Healthy Kitchen Nepal" }],
+    "wp:term": [[{ id: -1, name: "Healthy Breakfast", slug: "healthy-breakfast", taxonomy: "category" }]],
+  },
+};
+
+// Article cards are requested by several landing pages. Reusing a recent response
+// avoids making every crawler visit wait for the CMS before the page can render.
+const POSTS_CACHE_TTL_MS = 5 * 60 * 1000;
+let cachedPosts: { value: WordPressPost[]; expiresAt: number } | undefined;
+let pendingPostsRequest: Promise<WordPressPost[]> | undefined;
 
 function fixMediaUrls(post: WordPressPost): WordPressPost {
   const json = JSON.stringify(post);
@@ -44,37 +89,64 @@ function fixMediaUrls(post: WordPressPost): WordPressPost {
   // HTTP links, redirects, or broken legacy image URLs.
   const fixed = json
     .replace(legacyMediaHosts, "https://cms.healthykitchennepal.xyz/wp-content/");
-  return JSON.parse(fixed);
+  const normalized = JSON.parse(fixed) as WordPressPost;
+  return normalized.id === LEGACY_SUPERFOOD_POST_ID
+    ? { ...normalized, slug: SUPERFOOD_CANONICAL_SLUG, link: `/blog/${SUPERFOOD_CANONICAL_SLUG}` }
+    : normalized;
+}
+
+async function loadPosts(): Promise<WordPressPost[]> {
+  try {
+    const perPage = 100;
+    const firstResponse = await fetch(`${WP_API_URL}/posts?per_page=${perPage}&page=1&_embed`);
+    if (!firstResponse.ok) throw new Error(`WordPress posts request failed with status ${firstResponse.status}`);
+    const firstPage: WordPressPost[] = await firstResponse.json();
+    const totalPages = Number(firstResponse.headers.get("x-wp-totalpages") ?? "1");
+    const remotePosts = !Number.isFinite(totalPages) || totalPages <= 1
+      ? firstPage
+      : [firstPage, ...(await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, index) =>
+          fetch(`${WP_API_URL}/posts?per_page=${perPage}&page=${index + 2}&_embed`).then(async (response) => {
+            if (!response.ok) throw new Error(`WordPress posts page ${index + 2} failed with status ${response.status}`);
+            return response.json() as Promise<WordPressPost[]>;
+          }),
+        ),
+      ))].flat();
+    return [localOatsPost, ...remotePosts.map(fixMediaUrls).filter((post) => post.slug !== localOatsPost.slug)];
+  } catch {
+    // The local draft remains reviewable if the CMS is unavailable.
+    return [localOatsPost];
+  }
 }
 
 export const fetchPosts = async (): Promise<WordPressPost[]> => {
-  const perPage = 100;
-  const firstResponse = await fetch(`${WP_API_URL}/posts?per_page=${perPage}&page=1&_embed`);
-  if (!firstResponse.ok) {
-    throw new Error(`WordPress posts request failed with status ${firstResponse.status}`);
-  }
-  const firstPage: WordPressPost[] = await firstResponse.json();
-  const totalPages = Number(firstResponse.headers.get("x-wp-totalpages") ?? "1");
-  if (!Number.isFinite(totalPages) || totalPages <= 1) return firstPage.map(fixMediaUrls);
+  if (cachedPosts && cachedPosts.expiresAt > Date.now()) return cachedPosts.value;
 
-  const remainingPages = await Promise.all(
-    Array.from({ length: totalPages - 1 }, (_, index) =>
-      fetch(`${WP_API_URL}/posts?per_page=${perPage}&page=${index + 2}&_embed`).then(async (response) => {
-        if (!response.ok) throw new Error(`WordPress posts page ${index + 2} failed with status ${response.status}`);
-        return response.json() as Promise<WordPressPost[]>;
-      }),
-    ),
-  );
-  return [firstPage, ...remainingPages].flat().map(fixMediaUrls);
+  if (!pendingPostsRequest) {
+    pendingPostsRequest = loadPosts()
+      .then((posts) => {
+        cachedPosts = { value: posts, expiresAt: Date.now() + POSTS_CACHE_TTL_MS };
+        return posts;
+      })
+      .finally(() => {
+        pendingPostsRequest = undefined;
+      });
+  }
+
+  return pendingPostsRequest;
 };
 
 export const fetchPostBySlug = async (slug: string): Promise<WordPressPost | null> => {
-  const response = await fetch(`${WP_API_URL}/posts?slug=${encodeURIComponent(slug)}&_embed`);
+  if (slug === localOatsPost.slug) return localOatsPost;
+  const endpoint = slug === SUPERFOOD_CANONICAL_SLUG
+    ? `${WP_API_URL}/posts/${LEGACY_SUPERFOOD_POST_ID}?_embed`
+    : `${WP_API_URL}/posts?slug=${encodeURIComponent(slug)}&_embed`;
+  const response = await fetch(endpoint);
   if (!response.ok) {
     throw new Error(`WordPress post request failed with status ${response.status}`);
   }
-  const posts: WordPressPost[] = await response.json();
-  const post = posts[0] ?? null;
+  const payload: WordPressPost | WordPressPost[] = await response.json();
+  const post = Array.isArray(payload) ? payload[0] ?? null : payload;
   return post ? fixMediaUrls(post) : null;
 };
 

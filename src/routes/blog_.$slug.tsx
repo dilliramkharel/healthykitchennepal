@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound, redirect } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Navbar } from "@/components/site/Navbar";
 import { Footer } from "@/components/site/Footer";
-import { fetchPostBySlug } from '@/lib/wordpress';
+import { fetchPostBySlug, isLegacySuperfoodSlug, SUPERFOOD_CANONICAL_SLUG } from '@/lib/wordpress';
 import { format } from "date-fns";
 import defaultFoodImage from "@/assets/hero-thali.jpg";
 import { ArrowLeft, Calendar, User, Clock } from "lucide-react";
@@ -59,6 +59,9 @@ function removeDuplicateFeaturedImage(content: string, featuredImage?: string): 
 export const Route = createFileRoute('/blog_/$slug')({
   loader: async ({ params: { slug }, context }) => {
     try {
+      if (isLegacySuperfoodSlug(slug)) {
+        throw redirect({ to: "/blog/$slug", params: { slug: SUPERFOOD_CANONICAL_SLUG }, replace: true });
+      }
       if (!isPublicPostSlug(slug)) throw notFound();
       const post = context?.queryClient
         ? await context.queryClient.ensureQueryData({

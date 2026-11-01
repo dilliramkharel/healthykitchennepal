@@ -38,13 +38,28 @@ function ContactPage() {
     subject: "General Inquiry",
     message: "",
   });
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return;
-    const subject = encodeURIComponent(`[${formData.subject}] ${formData.name}`);
-    const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`);
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    setStatus("sending");
+    setError("");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "contact", ...formData }),
+      });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error ?? "Please try again.");
+      setStatus("success");
+      setFormData({ name: "", email: "", subject: "General Inquiry", message: "" });
+    } catch (cause) {
+      setStatus("error");
+      setError(cause instanceof Error ? cause.message : `Please email us directly at ${CONTACT_EMAIL}.`);
+    }
   };
 
   return (
@@ -147,7 +162,7 @@ function ContactPage() {
                     Send Us a Message
                   </h2>
                   <p className="text-sm text-muted-foreground mb-6">
-                    Fill out the form below to prepare an email to our team.
+                    Send your message directly to our team. We normally reply within 24 to 48 hours.
                   </p>
 
                   <form onSubmit={handleSubmit} className="space-y-4">
@@ -209,11 +224,10 @@ function ContactPage() {
                         />
                       </div>
 
-                      <p className="text-xs text-muted-foreground">
-                        Submitting opens your email app with this message filled in. Please send the email to complete your request.
-                      </p>
-                      <Button type="submit" size="lg" className="w-full gap-2">
-                        <Send className="size-4" /> Continue to Email
+                      {status === "success" && <p className="text-sm text-primary" role="status">Thank you — your message has been sent.</p>}
+                      {status === "error" && <p className="text-sm text-destructive" role="alert">{error}</p>}
+                      <Button type="submit" size="lg" className="w-full gap-2" disabled={status === "sending"}>
+                        <Send className="size-4" /> {status === "sending" ? "Sending…" : "Send Message"}
                       </Button>
                     </form>
                 </div>
