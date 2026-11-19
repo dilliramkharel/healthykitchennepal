@@ -1,4 +1,12 @@
-import { Sprout, Sparkles, Wheat, Droplets, ShieldCheck, HeartPulse, ArrowRight } from "lucide-react";
+import {
+  Sprout,
+  Sparkles,
+  Wheat,
+  Droplets,
+  ShieldCheck,
+  HeartPulse,
+  ArrowRight,
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import kodoImage from "@/assets/superfood-kodo.jpg";
 import mohiImage from "@/assets/superfood-mohi.jpg";
@@ -13,20 +21,24 @@ const superfoods = [
     image: kodoImage,
     name: "Kodo (Finger Millet)",
     nepali: "कोदो",
-    badge: "Metabolic Balance",
-    badgeColor: "text-amber-700 bg-amber-100/80 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700/50",
-    benefits: "A fibre-rich whole grain with calcium and complex carbohydrates that can be part of balanced meals.",
-    use: "Traditional Kodo ko roti and dhiro for sustained energy without afternoon lethargy.",
+    badge: "Traditional Whole Grain",
+    badgeColor:
+      "text-amber-700 bg-amber-100/80 border-amber-200 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700/50",
+    benefits:
+      "A fibre-rich whole grain with calcium and complex carbohydrates that can be part of balanced meals.",
+    use: "Traditional Kodo ko roti and dhiro offer a familiar way to serve whole grains with dal and vegetables.",
   },
   {
     icon: Droplets,
     image: mohiImage,
     name: "Mohi (Cultured Buttermilk)",
     nepali: "मोही",
-    badge: "Gut Probiotic",
-    badgeColor: "text-emerald-700 bg-emerald-100/80 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-700/50",
-    benefits: "A refreshing cultured dairy drink that can provide protein, calcium and live cultures when freshly prepared.",
-    use: "Freshly churned with roasted cumin (jeera) and Himalayan rock salt after lunchtime dal bhat.",
+    badge: "Cultured Dairy",
+    badgeColor:
+      "text-emerald-700 bg-emerald-100/80 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-700/50",
+    benefits:
+      "A refreshing cultured dairy drink that can provide protein, calcium and live cultures when freshly prepared.",
+    use: "Traditionally served after lunch with roasted cumin (jeera) and a modest amount of salt.",
   },
   {
     icon: Sparkles,
@@ -34,7 +46,8 @@ const superfoods = [
     name: "Jimbu & Timur",
     nepali: "जिम्बु र टिमुर",
     badge: "Himalayan Herbs",
-    badgeColor: "text-rose-700 bg-rose-100/80 border-rose-200 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-700/50",
+    badgeColor:
+      "text-rose-700 bg-rose-100/80 border-rose-200 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-700/50",
     benefits: "Aromatic Himalayan herbs used to add flavour and warmth to traditional meals.",
     use: "Tempered hot in cold-pressed mustard oil over black lentils or spiced in roasted tomato choila.",
   },
@@ -44,8 +57,10 @@ const superfoods = [
     name: "Gundruk & Sinki",
     nepali: "गुन्द्रुक र सिन्की",
     badge: "Fermented Greens",
-    badgeColor: "text-lime-700 bg-lime-100/80 border-lime-200 dark:bg-lime-900/40 dark:text-lime-300 dark:border-lime-700/50",
-    benefits: "Traditional fermented greens that add distinctive flavour and nutrients to a varied diet.",
+    badgeColor:
+      "text-lime-700 bg-lime-100/80 border-lime-200 dark:bg-lime-900/40 dark:text-lime-300 dark:border-lime-700/50",
+    benefits:
+      "Traditional fermented greens that add distinctive flavour and nutrients to a varied diet.",
     use: "Simmered into a warming winter broth with roasted soybeans, garlic, and wild herbs.",
   },
   {
@@ -53,20 +68,24 @@ const superfoods = [
     image: jauImage,
     name: "Jau (Highland Barley)",
     nepali: "जौ",
-    badge: "Heart & Detox",
-    badgeColor: "text-indigo-700 bg-indigo-100/80 border-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-300 dark:border-indigo-700/50",
-    benefits: "A whole grain containing beta-glucan fibre that can support satisfying, balanced meals.",
-    use: "Slow-roasted Sattu porridge dissolved into water or buttermilk as a nutrient-dense breakfast.",
+    badge: "Whole-Grain Fibre",
+    badgeColor:
+      "text-indigo-700 bg-indigo-100/80 border-indigo-200 dark:bg-indigo-900/40 dark:text-indigo-300 dark:border-indigo-700/50",
+    benefits:
+      "A whole grain containing beta-glucan fibre that can support satisfying, balanced meals.",
+    use: "Traditionally prepared as porridge or included in soups and barley-based meals.",
   },
   {
     icon: ShieldCheck,
     image: gheeImage,
     name: "Pure A2 Cow Ghee",
     nepali: "घ्यू",
-    badge: "Healing Fats",
-    badgeColor: "text-yellow-700 bg-yellow-100/80 border-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-300 dark:border-yellow-700/50",
-    benefits: "A traditional cooking fat best enjoyed in modest amounts as part of an overall balanced diet.",
-    use: "A single teaspoon warmed over brown rice to enhance nutrient assimilation and lubricate joints.",
+    badge: "Traditional Cooking Fat",
+    badgeColor:
+      "text-yellow-700 bg-yellow-100/80 border-yellow-200 dark:bg-yellow-900/40 dark:text-yellow-300 dark:border-yellow-700/50",
+    benefits:
+      "A traditional cooking fat best enjoyed in modest amounts as part of an overall balanced diet.",
+    use: "Traditionally used in small amounts to add richness and aroma to rice or other dishes.",
   },
 ];
 
@@ -76,12 +95,13 @@ export function Superfoods() {
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div className="max-w-2xl">
-          <p className="eyebrow">Seasonal food from our hills</p>
+            <p className="eyebrow">Seasonal food from our hills</p>
             <h2 className="mt-3 text-3xl font-bold sm:text-4xl font-[family-name:var(--font-display)] tracking-tight">
               Traditional foods for the everyday Nepali kitchen
             </h2>
             <p className="mt-4 text-muted-foreground text-base sm:text-lg leading-relaxed">
-              Familiar grains, fermented foods and herbs that bring seasonal flavour and variety to everyday meals.
+              Familiar grains, fermented foods and herbs that bring seasonal flavour and variety to
+              everyday meals.
             </p>
           </div>
 
@@ -115,7 +135,9 @@ export function Superfoods() {
                     <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <Icon className="size-5" />
                     </span>
-                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${food.badgeColor}`}>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${food.badgeColor}`}
+                    >
                       {food.badge}
                     </span>
                   </div>
@@ -129,9 +151,7 @@ export function Superfoods() {
                     </span>
                   </div>
 
-                  <p className="mt-3 text-sm leading-relaxed text-foreground/80">
-                    {food.benefits}
-                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-foreground/80">{food.benefits}</p>
                 </div>
 
                 <div className="mt-6 border-t border-border/60 pt-4">

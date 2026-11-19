@@ -11,7 +11,10 @@ const stats = [
 
 export function Hero() {
   return (
-    <section id="top" className="relative isolate mt-[72px] min-h-[560px] lg:h-[82vh] lg:max-h-[700px] flex items-center overflow-hidden">
+    <section
+      id="top"
+      className="relative isolate mt-[72px] min-h-[560px] lg:h-[82vh] lg:max-h-[700px] flex items-center overflow-hidden"
+    >
       {/* Background Image: Full-width banner, crystal clear without blur */}
       <img
         src={heroImage}
@@ -32,11 +35,12 @@ export function Hero() {
           </div>
 
           <h1 className="mt-4 text-3xl leading-[1.12] font-bold text-white sm:text-4xl md:text-5xl lg:text-[3.25rem] tracking-tight drop-shadow-md">
-            Discover the Healing Power of Traditional Nepali Kitchens.
+            Discover the Wisdom of Traditional Nepali Kitchens.
           </h1>
 
           <p className="mt-4 max-w-2xl text-base sm:text-lg text-white/90 leading-relaxed drop-shadow-sm">
-            Your ultimate guide to organic farming, kitchen detoxes, and natural weight loss rooted in ancestral Himalayan wisdom.
+            Explore organic farming, seasonal ingredients and practical everyday cooking rooted in
+            Nepali kitchen traditions.
           </p>
 
           <div className="mt-7 flex flex-col gap-3.5 sm:flex-row sm:items-center">

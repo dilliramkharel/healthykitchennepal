@@ -17,13 +17,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Traditional Nepali kitchen wisdom: detox guides, natural weight loss with barley & millet, buttermilk benefits and organic farming.",
+          "Practical Nepali kitchen wisdom: balanced meals, traditional grains, seasonal recipes and organic farming guidance.",
       },
       { property: "og:title", content: "Healthy Kitchen Nepal | Organic Wellness & Kitchen Detox" },
       {
         property: "og:description",
         content:
-          "Guides on kitchen detoxes, natural weight loss and organic farming rooted in traditional Nepali diets.",
+          "Explore practical guides on balanced eating, seasonal ingredients and organic farming rooted in traditional Nepali diets.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: absoluteUrl("/") },
