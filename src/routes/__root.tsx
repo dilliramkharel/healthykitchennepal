@@ -16,7 +16,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { absoluteUrl, SITE_URL } from "@/lib/site";
 import { LanguageProvider } from "@/lib/language";
 
-const configuredGtmId = import.meta.env["VITE_GTM_ID"]?.trim();
+// The primary production container. An environment value can override this if
+// the business moves tracking to a different container later.
+const configuredGtmId = import.meta.env["VITE_GTM_ID"]?.trim() || "GTM-5RK33QR8";
 const GTM_ID = configuredGtmId && /^GTM-[A-Z0-9]+$/.test(configuredGtmId) ? configuredGtmId : undefined;
 
 function gtmBootstrap(id: string) {
