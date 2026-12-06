@@ -1,5 +1,5 @@
 import { SITE_URL } from "@/lib/site";
-import { fetchPosts } from "@/lib/wordpress";
+import { fetchPostsForSitemap } from "@/lib/wordpress";
 import { recipes } from "@/lib/recipes";
 import { isPublicPostSlug } from "@/lib/published-post";
 
@@ -25,13 +25,17 @@ const guideSlugs = [
 ];
 
 function xmlEscape(value: string): string {
-  return value.replace(/[<>&'\"]/g, (character) => ({
-    "<": "&lt;",
-    ">": "&gt;",
-    "&": "&amp;",
-    "'": "&apos;",
-    '"': "&quot;",
-  })[character] ?? character);
+  return value.replace(
+    /[<>&'"]/g,
+    (character) =>
+      ({
+        "<": "&lt;",
+        ">": "&gt;",
+        "&": "&amp;",
+        "'": "&apos;",
+        '"': "&quot;",
+      })[character] ?? character,
+  );
 }
 
 function sitemapSlug(slug: string): string {
@@ -51,7 +55,7 @@ async function postsForSitemap() {
     // slow or temporarily unavailable. Search engines can return later for the
     // post URLs; a server timeout must never turn the whole sitemap into a 5xx.
     return await Promise.race([
-      fetchPosts(),
+      fetchPostsForSitemap(),
       new Promise<never>((_, reject) => {
         timeout = setTimeout(() => reject(new Error("WordPress sitemap fetch timed out")), 6_000);
       }),
@@ -62,24 +66,35 @@ async function postsForSitemap() {
 }
 
 export async function createSitemapResponse(): Promise<Response> {
-  let posts: Awaited<ReturnType<typeof fetchPosts>> = [];
+  let posts: Awaited<ReturnType<typeof fetchPostsForSitemap>> = [];
   try {
     posts = await postsForSitemap();
   } catch (error) {
     console.error("Could not include WordPress posts in sitemap:", error);
   }
   const urls = [
-    ...staticPages.map((path) => ({ loc: `${SITE_URL}${path}`, lastmod: undefined })),
-    ...guideSlugs.map((slug) => ({ loc: `${SITE_URL}/guides/${slug}`, lastmod: undefined })),
-    ...recipes.map((recipe) => ({ loc: `${SITE_URL}/recipes/${sitemapSlug(recipe.slug)}`, lastmod: undefined })),
-    ...posts.filter((post) => isPublicPostSlug(post.slug)).map((post) => ({
-      loc: `${SITE_URL}/blog/${sitemapSlug(post.slug)}`,
-      lastmod: post.date,
+    ...staticPages.map((path) => ({
+      loc: path ? `${SITE_URL}${path}` : `${SITE_URL}/`,
+      lastmod: undefined,
     })),
+    ...guideSlugs.map((slug) => ({ loc: `${SITE_URL}/guides/${slug}`, lastmod: undefined })),
+    ...recipes.map((recipe) => ({
+      loc: `${SITE_URL}/recipes/${sitemapSlug(recipe.slug)}`,
+      lastmod: undefined,
+    })),
+    ...posts
+      .filter((post) => isPublicPostSlug(post.slug))
+      .map((post) => ({
+        loc: `${SITE_URL}/blog/${sitemapSlug(post.slug)}`,
+        lastmod: post.date,
+      })),
   ];
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map(({ loc, lastmod }) => `  <url><loc>${xmlEscape(loc)}</loc>${lastmod ? `<lastmod>${new Date(lastmod).toISOString().slice(0, 10)}</lastmod>` : ""}</url>`)
+    .map(
+      ({ loc, lastmod }) =>
+        `  <url><loc>${xmlEscape(loc)}</loc>${lastmod ? `<lastmod>${new Date(lastmod).toISOString().slice(0, 10)}</lastmod>` : ""}</url>`,
+    )
     .join("\n")}\n</urlset>`;
 
   return new Response(body, {
