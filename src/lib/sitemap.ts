@@ -44,10 +44,27 @@ function sitemapSlug(slug: string): string {
   }
 }
 
+async function postsForSitemap() {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    // The sitemap must remain fetchable even when the separate WordPress CMS is
+    // slow or temporarily unavailable. Search engines can return later for the
+    // post URLs; a server timeout must never turn the whole sitemap into a 5xx.
+    return await Promise.race([
+      fetchPosts(),
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(() => reject(new Error("WordPress sitemap fetch timed out")), 6_000);
+      }),
+    ]);
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
+
 export async function createSitemapResponse(): Promise<Response> {
   let posts: Awaited<ReturnType<typeof fetchPosts>> = [];
   try {
-    posts = await fetchPosts();
+    posts = await postsForSitemap();
   } catch (error) {
     console.error("Could not include WordPress posts in sitemap:", error);
   }
