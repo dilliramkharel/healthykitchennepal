@@ -191,10 +191,12 @@ export async function fetchPostsForSitemap(): Promise<Array<Pick<WordPressPost, 
 
   return [
     { date: localOatsPost.date, slug: localOatsPost.slug },
-    ...remotePosts.map((post) => ({
-      date: post.date,
-      slug: post.id === LEGACY_SUPERFOOD_POST_ID ? SUPERFOOD_CANONICAL_SLUG : post.slug,
-    })),
+    ...remotePosts
+      .filter((post) => post.slug !== localOatsPost.slug)
+      .map((post) => ({
+        date: post.date,
+        slug: post.id === LEGACY_SUPERFOOD_POST_ID ? SUPERFOOD_CANONICAL_SLUG : post.slug,
+      })),
   ];
 }
 
