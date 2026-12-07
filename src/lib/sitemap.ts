@@ -67,9 +67,11 @@ async function postsForSitemap() {
 
 export async function createSitemapResponse(): Promise<Response> {
   let posts: Awaited<ReturnType<typeof fetchPostsForSitemap>> = [];
+  let isComplete = true;
   try {
     posts = await postsForSitemap();
   } catch (error) {
+    isComplete = false;
     console.error("Could not include WordPress posts in sitemap:", error);
   }
   const urls = [
@@ -100,7 +102,9 @@ export async function createSitemapResponse(): Promise<Response> {
   return new Response(body, {
     headers: {
       "content-type": "application/xml; charset=utf-8",
-      "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      "cache-control": isComplete
+        ? "public, s-maxage=3600, stale-while-revalidate=86400"
+        : "no-store",
     },
   });
 }
