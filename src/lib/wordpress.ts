@@ -1,4 +1,5 @@
 import oatsArticleHtml from "../../OATS_BENEFITS_WORDPRESS.html?raw";
+import weightLossArticleHtml from "../../TRADITIONAL_NEPALI_FOOD_FOR_WEIGHT_LOSS.html?raw";
 
 export interface WordPressPost {
   id: number;
@@ -88,6 +89,27 @@ const localOatsPost: WordPressPost = {
   },
 };
 
+const localWeightLossPost: WordPressPost = {
+  id: 173,
+  slug: "traditional-nepali-food-for-weight-loss",
+  date: "2026-12-07T22:30:30",
+  link: "/blog/traditional-nepali-food-for-weight-loss",
+  title: { rendered: "Nepali Food for Weight Loss" },
+  excerpt: {
+    rendered:
+      "<p>Explore how dal, millet, buckwheat, beans, greens and fermented foods can fit into balanced Nepali meals, without promises of a quick fix.</p>",
+  },
+  content: { rendered: weightLossArticleHtml },
+  _embedded: {
+    author: [{ name: "Healthy Kitchen Nepal" }],
+    "wp:term": [
+      [{ id: -2, name: "Traditional Foods", slug: "traditional-foods", taxonomy: "category" }],
+    ],
+  },
+};
+
+const localPosts = [localOatsPost, localWeightLossPost];
+
 // Article cards are requested by several landing pages. Reusing a recent response
 // avoids making every crawler visit wait for the CMS before the page can render.
 const POSTS_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -134,12 +156,14 @@ async function loadPosts(): Promise<WordPressPost[]> {
             )),
           ].flat();
     return [
-      localOatsPost,
-      ...remotePosts.map(fixMediaUrls).filter((post) => post.slug !== localOatsPost.slug),
+      ...localPosts,
+      ...remotePosts
+        .map(fixMediaUrls)
+        .filter((post) => !localPosts.some((localPost) => localPost.slug === post.slug)),
     ];
   } catch {
-    // The local draft remains reviewable if the CMS is unavailable.
-    return [localOatsPost];
+    // Local articles remain available if the CMS is unavailable.
+    return localPosts;
   }
 }
 
@@ -190,9 +214,9 @@ export async function fetchPostsForSitemap(): Promise<Array<Pick<WordPressPost, 
         ].flat();
 
   return [
-    { date: localOatsPost.date, slug: localOatsPost.slug },
+    ...localPosts.map(({ date, slug }) => ({ date, slug })),
     ...remotePosts
-      .filter((post) => post.slug !== localOatsPost.slug)
+      .filter((post) => !localPosts.some((localPost) => localPost.slug === post.slug))
       .map((post) => ({
         date: post.date,
         slug: post.id === LEGACY_SUPERFOOD_POST_ID ? SUPERFOOD_CANONICAL_SLUG : post.slug,
@@ -201,7 +225,8 @@ export async function fetchPostsForSitemap(): Promise<Array<Pick<WordPressPost, 
 }
 
 export const fetchPostBySlug = async (slug: string): Promise<WordPressPost | null> => {
-  if (slug === localOatsPost.slug) return localOatsPost;
+  const localPost = localPosts.find((post) => post.slug === slug);
+  if (localPost) return localPost;
   const endpoint =
     slug === SUPERFOOD_CANONICAL_SLUG
       ? `${WP_API_URL}/posts/${LEGACY_SUPERFOOD_POST_ID}?_embed`
