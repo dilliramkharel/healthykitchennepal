@@ -77,7 +77,7 @@ const localOatsPost: WordPressPost = {
   _embedded: {
     "wp:featuredmedia": [
       {
-        source_url: "/oats-benefits-healthy-breakfast.png",
+        source_url: "/oats-benefits-healthy-breakfast.jpg",
         alt_text:
           "Creamy oatmeal topped with banana, blueberries, walnuts, chia seeds and cinnamon",
       },

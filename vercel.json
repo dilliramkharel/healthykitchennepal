@@ -22,6 +22,7 @@
     }
   ],
   "redirects": [
+    { "source": "/oats-benefits-healthy-breakfast.png", "destination": "/oats-benefits-healthy-breakfast.jpg", "statusCode": 301 },
     { "source": "/blog/traditional-nepali-drinks-for-health/10-traditional-nepali-drinks-for-better-digestion-and-health", "destination": "/blog/traditional-nepali-drinks-for-health", "statusCode": 301 },
     { "source": "/blog/traditional-nepali-drinks-for-health/10-traditional-nepali-drinks-for-better-digestion-and-health/", "destination": "/blog/traditional-nepali-drinks-for-health", "statusCode": 301 },
     { "source": "/blog/health-benefits-of-flax-seeds/flax-seeds-boul", "destination": "/blog/health-benefits-of-flax-seeds", "statusCode": 301 },
